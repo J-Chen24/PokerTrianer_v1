@@ -10,9 +10,9 @@ struct ReviewHistoryStoreTests {
             .appendingPathComponent("review-history.json")
         let store = ReviewHistoryStore(fileURL: fileURL)
         let entry = ReviewEntry(
-            spot: SampleSpots.defaultSpot,
+            spot: SampleSpotLibrary.spots[0],
             selectedAction: PlayerAction(type: .call, amount: 40),
-            feedback: AdviceEngine().feedback(for: SampleSpots.defaultSpot),
+            feedback: AdviceEngine().feedback(for: SampleSpotLibrary.spots[0]),
             timestamp: Date(timeIntervalSince1970: 1_000)
         )
 
@@ -32,7 +32,7 @@ struct ReviewHistoryStoreTests {
             .appendingPathComponent("review-history.json")
         let store = ReviewHistoryStore(fileURL: fileURL)
         let viewModel = TrainingViewModel(
-            spot: SampleSpots.defaultSpot,
+            spots: [SampleSpotLibrary.spots[0]],
             historyStore: store
         )
 
@@ -41,7 +41,7 @@ struct ReviewHistoryStoreTests {
         let loadedEntries = try store.loadEntries()
 
         #expect(loadedEntries.count == 1)
-        #expect(loadedEntries.first?.selectedAction == PlayerAction(type: .call, amount: 40))
+        #expect(loadedEntries.first?.selectedAction == PlayerAction(type: .call, amount: 9))
         #expect(loadedEntries.first?.feedback.recommendedAction == .call)
     }
 }

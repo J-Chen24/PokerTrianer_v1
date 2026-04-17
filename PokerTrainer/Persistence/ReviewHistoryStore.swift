@@ -1,8 +1,8 @@
 import Foundation
 
 protocol ReviewHistoryStoring {
-    func loadEntries() throws -> [ReviewEntry]
-    func save(entry: ReviewEntry) throws
+    nonisolated func loadEntries() throws -> [ReviewEntry]
+    nonisolated func save(entry: ReviewEntry) throws
 }
 
 struct ReviewHistoryStore: ReviewHistoryStoring {
@@ -10,7 +10,7 @@ struct ReviewHistoryStore: ReviewHistoryStoring {
     private let encoder: JSONEncoder
     private let decoder: JSONDecoder
 
-    init(fileURL: URL? = nil) {
+    nonisolated init(fileURL: URL? = nil) {
         self.fileURL = fileURL ?? Self.defaultFileURL()
 
         let encoder = JSONEncoder()
@@ -23,7 +23,7 @@ struct ReviewHistoryStore: ReviewHistoryStoring {
         self.decoder = decoder
     }
 
-    func loadEntries() throws -> [ReviewEntry] {
+    nonisolated func loadEntries() throws -> [ReviewEntry] {
         let fileManager = FileManager.default
         guard fileManager.fileExists(atPath: fileURL.path) else {
             return []
@@ -33,7 +33,7 @@ struct ReviewHistoryStore: ReviewHistoryStoring {
         return try decoder.decode([ReviewEntry].self, from: data)
     }
 
-    func save(entry: ReviewEntry) throws {
+    nonisolated func save(entry: ReviewEntry) throws {
         let fileManager = FileManager.default
         let directoryURL = fileURL.deletingLastPathComponent()
 
@@ -48,7 +48,7 @@ struct ReviewHistoryStore: ReviewHistoryStoring {
         try data.write(to: fileURL, options: [.atomic])
     }
 
-    private static func defaultFileURL() -> URL {
+    private nonisolated static func defaultFileURL() -> URL {
         let fileManager = FileManager.default
 
         if let documentsURL = try? fileManager.url(

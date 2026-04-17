@@ -66,9 +66,9 @@ struct ReviewDetailView: View {
 #Preview {
     ReviewDetailView(
         entry: ReviewEntry(
-            spot: SampleSpots.defaultSpot,
+            spot: SampleSpotLibrary.spots[0],
             selectedAction: PlayerAction(type: .call, amount: 40),
-            feedback: AdviceEngine().feedback(for: SampleSpots.defaultSpot)
+            feedback: AdviceEngine().feedback(for: SampleSpotLibrary.spots[0])
         )
     )
 }

@@ -11,14 +11,29 @@ struct TrainingView: View {
                         .font(.title2)
                         .fontWeight(.semibold)
 
+                    sessionSummary
                     spotSummary
                     actionButtons
                     feedbackSection
+                    nextSpotButton
                 }
                 .padding()
             }
             .navigationTitle("Training")
         }
+    }
+
+    private var sessionSummary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Session")
+                .font(.headline)
+
+            Text("Spot \(viewModel.sessionState.currentSpotNumber) of \(viewModel.sessionState.totalSpots)")
+            Text("Completed: \(viewModel.sessionState.completedSpotCount)")
+            Text("Reasonable decisions: \(viewModel.sessionState.reasonableDecisionCount)")
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var spotSummary: some View {
@@ -43,10 +58,10 @@ struct TrainingView: View {
                 .font(.headline)
 
             HStack {
-                actionButton(.fold, enabled: viewModel.legalActions.canFold)
-                actionButton(.check, enabled: viewModel.legalActions.canCheck)
-                actionButton(.call, enabled: viewModel.legalActions.canCall)
-                actionButton(.raise, enabled: viewModel.legalActions.canRaise)
+                actionButton(.fold, enabled: viewModel.legalActions.canFold && viewModel.feedback == nil)
+                actionButton(.check, enabled: viewModel.legalActions.canCheck && viewModel.feedback == nil)
+                actionButton(.call, enabled: viewModel.legalActions.canCall && viewModel.feedback == nil)
+                actionButton(.raise, enabled: viewModel.legalActions.canRaise && viewModel.feedback == nil)
             }
 
             if let validationMessage = viewModel.validationMessage {
@@ -63,9 +78,13 @@ struct TrainingView: View {
                 .font(.headline)
 
             if let feedback = viewModel.feedback {
-                Text("Pot odds: \(Int((feedback.potOdds * 100).rounded()))%")
-                Text("Strength: \(feedback.handStrength.title)")
-                Text("Recommendation: \(feedback.recommendedAction.title)")
+                detailRow(label: "Your action", value: viewModel.selectedAction?.type.title ?? "-")
+                detailRow(label: "Recommendation", value: feedback.recommendedAction.title)
+                detailRow(label: "Pot odds", value: "\(Int((feedback.potOdds * 100).rounded()))%")
+                detailRow(label: "Strength proxy", value: feedback.handStrength.title)
+                Text("Explanation")
+                    .font(.subheadline)
+                    .fontWeight(.medium)
                 Text(feedback.reasoning)
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -75,6 +94,14 @@ struct TrainingView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var nextSpotButton: some View {
+        Button("Next Spot") {
+            viewModel.loadNextSpot()
+        }
+        .buttonStyle(.bordered)
+        .disabled(!viewModel.canMoveToNextSpot)
     }
 
     private func actionButton(_ action: ActionType, enabled: Bool) -> some View {
@@ -91,6 +118,15 @@ struct TrainingView: View {
         }
 
         return cards.map(\.displayText).joined(separator: " ")
+    }
+
+    private func detailRow(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(value)
+        }
     }
 }
 

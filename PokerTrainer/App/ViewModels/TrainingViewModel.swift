@@ -8,15 +8,22 @@ final class TrainingViewModel: ObservableObject {
     @Published private(set) var feedback: TrainingFeedback?
     @Published private(set) var selectedAction: PlayerAction?
     @Published private(set) var sessionState: TrainingSessionState
+    @Published private(set) var sessionSummary: TrainingSessionSummary?
+    @Published var selectedStreetFilter: StreetFilter = .all
+    @Published var selectedDifficultyFilter: DifficultyFilter = .all
     @Published private(set) var validationMessage: String?
 
     private let validator = ActionValidator()
     private let adviceEngine = AdviceEngine()
     private let historyStore: ReviewHistoryStoring
-    private let spots: [DecisionSpot]
+    private let allSpots: [DecisionSpot]
+    private var filteredSpots: [DecisionSpot]
     private var currentSpotIndex: Int
     private var completedSpotCount = 0
     private var reasonableDecisionCount = 0
+    private var completedSpotIDsInSession: Set<UUID> = []
+    private var streetCompletedCounts: [Street: Int] = [:]
+    private var streetReasonableCounts: [Street: Int] = [:]
 
     convenience init() {
         self.init(spots: SampleSpotLibrary.spots, historyStore: ReviewHistoryStore())
@@ -27,7 +34,8 @@ final class TrainingViewModel: ObservableObject {
         historyStore: ReviewHistoryStoring = ReviewHistoryStore()
     ) {
         let resolvedSpots = spots.isEmpty ? SampleSpotLibrary.spots : spots
-        self.spots = resolvedSpots
+        self.allSpots = resolvedSpots
+        self.filteredSpots = resolvedSpots
         self.currentSpotIndex = 0
         self.spot = resolvedSpots[0]
         self.historyStore = historyStore
@@ -44,6 +52,36 @@ final class TrainingViewModel: ObservableObject {
         feedback != nil
     }
 
+    var hasActiveFilters: Bool {
+        selectedStreetFilter != .all || selectedDifficultyFilter != .all
+    }
+
+    func applyFilters() {
+        filteredSpots = allSpots.filter { spot in
+            let streetMatches = selectedStreetFilter.street.map { spot.street == $0 } ?? true
+            let difficultyMatches = selectedDifficultyFilter.difficulty.map { spot.difficulty == $0 } ?? true
+            return streetMatches && difficultyMatches
+        }
+
+        if filteredSpots.isEmpty {
+            filteredSpots = allSpots
+        }
+
+        currentSpotIndex = 0
+        spot = filteredSpots[0]
+        legalActions = validator.legalActions(for: spot)
+        feedback = nil
+        selectedAction = nil
+        validationMessage = nil
+        completedSpotCount = 0
+        reasonableDecisionCount = 0
+        completedSpotIDsInSession = []
+        streetCompletedCounts = [:]
+        streetReasonableCounts = [:]
+        sessionSummary = nil
+        refreshSessionState()
+    }
+
     func submit(actionType: ActionType) {
         guard feedback == nil else {
             return
@@ -57,10 +95,14 @@ final class TrainingViewModel: ObservableObject {
             feedback = generatedFeedback
             selectedAction = action
             completedSpotCount += 1
-            if generatedFeedback.recommendedAction == action.type {
+            completedSpotIDsInSession.insert(spot.id)
+            streetCompletedCounts[spot.street, default: 0] += 1
+            if generatedFeedback.isBroadlyReasonable {
                 reasonableDecisionCount += 1
+                streetReasonableCounts[spot.street, default: 0] += 1
             }
             refreshSessionState()
+            refreshSessionSummaryIfNeeded()
             try historyStore.save(
                 entry: ReviewEntry(
                     spot: spot,
@@ -79,12 +121,12 @@ final class TrainingViewModel: ObservableObject {
     }
 
     func loadNextSpot() {
-        guard !spots.isEmpty else {
+        guard !filteredSpots.isEmpty else {
             return
         }
 
-        currentSpotIndex = (currentSpotIndex + 1) % spots.count
-        spot = spots[currentSpotIndex]
+        currentSpotIndex = (currentSpotIndex + 1) % filteredSpots.count
+        spot = filteredSpots[currentSpotIndex]
         legalActions = validator.legalActions(for: spot)
         feedback = nil
         selectedAction = nil
@@ -120,9 +162,35 @@ final class TrainingViewModel: ObservableObject {
     private func refreshSessionState() {
         sessionState = TrainingSessionState(
             currentSpotIndex: currentSpotIndex,
-            totalSpots: spots.count,
+            totalSpots: filteredSpots.count,
             completedSpotCount: completedSpotCount,
             reasonableDecisionCount: reasonableDecisionCount
+        )
+    }
+
+    private func refreshSessionSummaryIfNeeded() {
+        guard !filteredSpots.isEmpty, completedSpotIDsInSession.count >= filteredSpots.count else {
+            sessionSummary = nil
+            return
+        }
+
+        let streetPerformance: [StreetPerformance] = Street.allCases.compactMap { street in
+            let completed = streetCompletedCounts[street, default: 0]
+            guard completed > 0 else {
+                return nil
+            }
+
+            return StreetPerformance(
+                street: street,
+                completedCount: completed,
+                reasonableCount: streetReasonableCounts[street, default: 0]
+            )
+        }
+
+        sessionSummary = TrainingSessionSummary(
+            completedSpotCount: completedSpotCount,
+            reasonableDecisionCount: reasonableDecisionCount,
+            streetPerformance: streetPerformance
         )
     }
 }

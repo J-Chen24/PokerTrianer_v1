@@ -15,5 +15,7 @@ struct TrainingFeedback: Equatable, Codable {
     let potOdds: Double
     let handStrength: HandStrengthTier
     let recommendedAction: ActionType
+    let isBroadlyReasonable: Bool
+    let educationalNote: String
     let reasoning: String
 }

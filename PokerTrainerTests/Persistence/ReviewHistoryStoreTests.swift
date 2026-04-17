@@ -22,6 +22,7 @@ struct ReviewHistoryStoreTests {
 
         #expect(loadedEntries.count == 1)
         #expect(loadedEntries.first == entry)
+        #expect(loadedEntries.first?.spot.difficulty == .easy)
     }
 
     @Test

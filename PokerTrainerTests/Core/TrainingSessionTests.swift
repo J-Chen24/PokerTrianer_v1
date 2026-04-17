@@ -48,6 +48,8 @@ struct TrainingSessionTests {
             effectiveStack: 200,
             heroPosition: .button,
             street: .preflop,
+            scenarioType: .preflopFacingRaise,
+            difficulty: .easy,
             amountToCall: 10,
             minimumRaiseTotal: 30
         )
@@ -57,5 +59,31 @@ struct TrainingSessionTests {
 
         #expect(viewModel.sessionState.completedSpotCount == 1)
         #expect(viewModel.sessionState.reasonableDecisionCount == 1)
+    }
+
+    @Test
+    @MainActor
+    func applyingStreetFilterLimitsTrainingSpots() {
+        let viewModel = TrainingViewModel(spots: SampleSpotLibrary.spots, historyStore: ReviewHistoryStore())
+
+        viewModel.selectedStreetFilter = .river
+        viewModel.applyFilters()
+
+        #expect(viewModel.spot.street == .river)
+        #expect(viewModel.sessionState.totalSpots == 2)
+    }
+
+    @Test
+    @MainActor
+    func sessionSummaryAppearsAfterAllFilteredSpotsCompleted() {
+        let spots = Array(SampleSpotLibrary.spots.prefix(2))
+        let viewModel = TrainingViewModel(spots: spots, historyStore: ReviewHistoryStore())
+
+        viewModel.submit(actionType: .call)
+        #expect(viewModel.sessionSummary == nil)
+        viewModel.loadNextSpot()
+        viewModel.submit(actionType: .call)
+
+        #expect(viewModel.sessionSummary?.completedSpotCount == 2)
     }
 }

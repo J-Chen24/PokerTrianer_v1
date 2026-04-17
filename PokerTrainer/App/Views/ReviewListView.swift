@@ -52,12 +52,20 @@ private struct ReviewEntryRow: View {
             Text(entry.spotSummary)
                 .font(.headline)
 
+            Text(entry.categorySummary)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
             Text(entry.boardSummary)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
             Text("Action: \(entry.actionSummary)  Recommendation: \(entry.feedback.recommendedAction.title)")
                 .font(.footnote)
+
+            Text(entry.feedback.isBroadlyReasonable ? "Broadly reasonable" : "Not broadly reasonable")
+                .font(.footnote)
+                .foregroundStyle(entry.feedback.isBroadlyReasonable ? .green : .secondary)
 
             Text(entry.timestamp.formatted(date: .abbreviated, time: .shortened))
                 .font(.caption)

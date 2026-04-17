@@ -10,6 +10,8 @@ struct ReviewDetailView: View {
                     detailRow(label: "Hero", value: cardList(entry.spot.heroCards))
                     detailRow(label: "Board", value: cardList(entry.spot.communityCards))
                     detailRow(label: "Street", value: entry.spot.street.title)
+                    detailRow(label: "Scenario", value: entry.spot.scenarioType.title)
+                    detailRow(label: "Difficulty", value: entry.spot.difficulty.title)
                     detailRow(label: "Position", value: entry.spot.heroPosition.title)
                     detailRow(label: "Pot", value: "\(entry.spot.potSize)")
                     detailRow(label: "Effective stack", value: "\(entry.spot.effectiveStack)")
@@ -21,7 +23,13 @@ struct ReviewDetailView: View {
                     detailRow(label: "Recommendation", value: entry.feedback.recommendedAction.title)
                     detailRow(label: "Pot odds", value: "\(Int((entry.feedback.potOdds * 100).rounded()))%")
                     detailRow(label: "Strength", value: entry.feedback.handStrength.title)
+                    detailRow(label: "Broadly reasonable", value: entry.feedback.isBroadlyReasonable ? "Yes" : "No")
                     detailRow(label: "Saved", value: entry.timestamp.formatted(date: .abbreviated, time: .shortened))
+                }
+
+                section("Educational Note") {
+                    Text(entry.feedback.educationalNote)
+                        .foregroundStyle(.secondary)
                 }
 
                 section("Reasoning") {
@@ -67,8 +75,8 @@ struct ReviewDetailView: View {
     ReviewDetailView(
         entry: ReviewEntry(
             spot: SampleSpotLibrary.spots[0],
-            selectedAction: PlayerAction(type: .call, amount: 40),
-            feedback: AdviceEngine().feedback(for: SampleSpotLibrary.spots[0])
+            selectedAction: PlayerAction(type: .call, amount: 9),
+            feedback: AdviceEngine().feedback(for: SampleSpotLibrary.spots[0], action: PlayerAction(type: .call, amount: 9))
         )
     )
 }

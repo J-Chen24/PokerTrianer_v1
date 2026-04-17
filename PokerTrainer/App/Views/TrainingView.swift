@@ -11,16 +11,45 @@ struct TrainingView: View {
                         .font(.title2)
                         .fontWeight(.semibold)
 
+                    filterSection
                     sessionSummary
                     spotSummary
                     actionButtons
                     feedbackSection
                     nextSpotButton
+                    summarySection
                 }
                 .padding()
             }
             .navigationTitle("Training")
         }
+    }
+
+    private var filterSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Filters")
+                .font(.headline)
+
+            Picker("Street", selection: $viewModel.selectedStreetFilter) {
+                ForEach(StreetFilter.allCases, id: \.self) { filter in
+                    Text(filter.title).tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Picker("Difficulty", selection: $viewModel.selectedDifficultyFilter) {
+                ForEach(DifficultyFilter.allCases, id: \.self) { filter in
+                    Text(filter.title).tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Button("Apply Filters") {
+                viewModel.applyFilters()
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var sessionSummary: some View {
@@ -32,6 +61,12 @@ struct TrainingView: View {
             Text("Completed: \(viewModel.sessionState.completedSpotCount)")
             Text("Reasonable decisions: \(viewModel.sessionState.reasonableDecisionCount)")
                 .foregroundStyle(.secondary)
+
+            if viewModel.hasActiveFilters {
+                Text("Training with active spot filters.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -44,6 +79,8 @@ struct TrainingView: View {
             Text("Hero: \(cardList(viewModel.spot.heroCards))")
             Text("Board: \(cardList(viewModel.spot.communityCards))")
             Text("Street: \(viewModel.spot.street.title)")
+            Text("Scenario: \(viewModel.spot.scenarioType.title)")
+            Text("Difficulty: \(viewModel.spot.difficulty.title)")
             Text("Position: \(viewModel.spot.heroPosition.title)")
             Text("Pot: \(viewModel.spot.potSize)")
             Text("Effective stack: \(viewModel.spot.effectiveStack)")
@@ -78,10 +115,20 @@ struct TrainingView: View {
                 .font(.headline)
 
             if let feedback = viewModel.feedback {
-                detailRow(label: "Your action", value: viewModel.selectedAction?.type.title ?? "-")
+                detailRow(label: "Your action", value: viewModel.selectedAction.map(actionSummary(for:)) ?? "-")
                 detailRow(label: "Recommendation", value: feedback.recommendedAction.title)
                 detailRow(label: "Pot odds", value: "\(Int((feedback.potOdds * 100).rounded()))%")
                 detailRow(label: "Strength proxy", value: feedback.handStrength.title)
+                detailRow(
+                    label: "Broadly reasonable",
+                    value: feedback.isBroadlyReasonable ? "Yes" : "No"
+                )
+                Text("Educational note")
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Text(feedback.educationalNote)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
                 Text("Explanation")
                     .font(.subheadline)
                     .fontWeight(.medium)
@@ -102,6 +149,25 @@ struct TrainingView: View {
         }
         .buttonStyle(.bordered)
         .disabled(!viewModel.canMoveToNextSpot)
+    }
+
+    private var summarySection: some View {
+        Group {
+            if let summary = viewModel.sessionSummary {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Session Summary")
+                        .font(.headline)
+                    Text("Completed spots: \(summary.completedSpotCount)")
+                    Text("Broadly reasonable decisions: \(summary.reasonableDecisionCount)")
+                    ForEach(summary.streetPerformance, id: \.street) { performance in
+                        Text("\(performance.street.title): \(performance.reasonableCount)/\(performance.completedCount) reasonable")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private func actionButton(_ action: ActionType, enabled: Bool) -> some View {
@@ -126,6 +192,15 @@ struct TrainingView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(value)
+        }
+    }
+
+    private func actionSummary(for action: PlayerAction) -> String {
+        switch action.type {
+        case .fold, .check:
+            return action.type.title
+        case .call, .raise:
+            return "\(action.type.title) \(action.amount)"
         }
     }
 }

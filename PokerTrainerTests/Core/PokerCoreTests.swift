@@ -23,6 +23,8 @@ struct PokerCoreTests {
             effectiveStack: 200,
             heroPosition: .button,
             street: .preflop,
+            scenarioType: .preflopFacingRaise,
+            difficulty: .easy,
             amountToCall: 0,
             minimumRaiseTotal: 20
         )
@@ -50,6 +52,8 @@ struct PokerCoreTests {
             effectiveStack: 300,
             heroPosition: .cutoff,
             street: .flop,
+            scenarioType: .facingBet,
+            difficulty: .medium,
             amountToCall: 25,
             minimumRaiseTotal: 80
         )
@@ -72,6 +76,8 @@ struct PokerCoreTests {
             effectiveStack: 200,
             heroPosition: .button,
             street: .preflop,
+            scenarioType: .preflopFacingRaise,
+            difficulty: .easy,
             amountToCall: 10,
             minimumRaiseTotal: 30
         )
@@ -81,5 +87,6 @@ struct PokerCoreTests {
 
         #expect(feedback.handStrength == .premium)
         #expect(feedback.recommendedAction == .raise)
+        #expect(!feedback.educationalNote.isEmpty)
     }
 }

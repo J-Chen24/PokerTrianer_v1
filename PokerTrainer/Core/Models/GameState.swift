@@ -1,6 +1,6 @@
 import Foundation
 
-enum Street: String, Codable {
+enum Street: String, CaseIterable, Codable {
     case preflop
     case flop
     case turn

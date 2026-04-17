@@ -43,4 +43,8 @@ struct ReviewEntry: Identifiable, Codable, Equatable {
             return "\(selectedAction.type.title) \(selectedAction.amount)"
         }
     }
+
+    var categorySummary: String {
+        "\(spot.scenarioType.title) • \(spot.difficulty.title)"
+    }
 }

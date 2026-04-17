@@ -12,6 +12,8 @@ enum SampleSpotLibrary {
             effectiveStack: 180,
             heroPosition: .button,
             street: .preflop,
+            scenarioType: .preflopFacingRaise,
+            difficulty: .easy,
             amountToCall: 9,
             minimumRaiseTotal: 24
         ),
@@ -29,6 +31,8 @@ enum SampleSpotLibrary {
             effectiveStack: 160,
             heroPosition: .button,
             street: .flop,
+            scenarioType: .cBetDecision,
+            difficulty: .easy,
             amountToCall: 18,
             minimumRaiseTotal: 54
         ),
@@ -47,6 +51,8 @@ enum SampleSpotLibrary {
             effectiveStack: 120,
             heroPosition: .cutoff,
             street: .turn,
+            scenarioType: .facingBet,
+            difficulty: .medium,
             amountToCall: 42,
             minimumRaiseTotal: 110
         ),
@@ -66,7 +72,50 @@ enum SampleSpotLibrary {
             effectiveStack: 210,
             heroPosition: .bigBlind,
             street: .river,
+            scenarioType: .bluffCatch,
+            difficulty: .hard,
             amountToCall: 48,
+            minimumRaiseTotal: nil
+        ),
+        DecisionSpot(
+            heroCards: [
+                Card(rank: .ace, suit: .diamonds),
+                Card(rank: .jack, suit: .diamonds)
+            ],
+            communityCards: [
+                Card(rank: .jack, suit: .clubs),
+                Card(rank: .six, suit: .diamonds),
+                Card(rank: .three, suit: .hearts),
+                Card(rank: .three, suit: .diamonds)
+            ],
+            potSize: 112,
+            effectiveStack: 150,
+            heroPosition: .button,
+            street: .turn,
+            scenarioType: .valueBet,
+            difficulty: .medium,
+            amountToCall: 0,
+            minimumRaiseTotal: 36
+        ),
+        DecisionSpot(
+            heroCards: [
+                Card(rank: .queen, suit: .spades),
+                Card(rank: .ten, suit: .spades)
+            ],
+            communityCards: [
+                Card(rank: .ace, suit: .clubs),
+                Card(rank: .eight, suit: .spades),
+                Card(rank: .two, suit: .clubs),
+                Card(rank: .two, suit: .spades),
+                Card(rank: .seven, suit: .hearts)
+            ],
+            potSize: 150,
+            effectiveStack: 180,
+            heroPosition: .cutoff,
+            street: .river,
+            scenarioType: .bluffCatch,
+            difficulty: .medium,
+            amountToCall: 36,
             minimumRaiseTotal: nil
         )
     ]

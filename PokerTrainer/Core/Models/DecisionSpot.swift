@@ -8,6 +8,8 @@ struct DecisionSpot: Identifiable, Codable, Equatable {
     let effectiveStack: Int
     let heroPosition: Position
     let street: Street
+    let scenarioType: SpotScenarioType
+    let difficulty: SpotDifficulty
     let amountToCall: Int
     let minimumRaiseTotal: Int?
 
@@ -19,6 +21,8 @@ struct DecisionSpot: Identifiable, Codable, Equatable {
         effectiveStack: Int,
         heroPosition: Position,
         street: Street,
+        scenarioType: SpotScenarioType,
+        difficulty: SpotDifficulty,
         amountToCall: Int,
         minimumRaiseTotal: Int? = nil
     ) {
@@ -29,6 +33,8 @@ struct DecisionSpot: Identifiable, Codable, Equatable {
         self.effectiveStack = effectiveStack
         self.heroPosition = heroPosition
         self.street = street
+        self.scenarioType = scenarioType
+        self.difficulty = difficulty
         self.amountToCall = amountToCall
         self.minimumRaiseTotal = minimumRaiseTotal
     }

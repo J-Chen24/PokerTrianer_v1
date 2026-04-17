@@ -1,0 +1,13 @@
+.DS_Store
+
+# Xcode user-specific state
+xcuserdata/
+**/xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+
+# Debugger and local workspace state
+.idea/
+*.swp
+PokerTrainer.xcodeproj/xcuserdata/

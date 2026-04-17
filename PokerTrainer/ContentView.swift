@@ -19,6 +19,11 @@ struct ContentView: View {
                 .tabItem {
                     Label("Review", systemImage: "list.bullet")
                 }
+
+            SimulationView(viewModel: SimulationViewModel())
+                .tabItem {
+                    Label("Simulation", systemImage: "chart.bar")
+                }
         }
     }
 }

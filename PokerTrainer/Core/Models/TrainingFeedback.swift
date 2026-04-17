@@ -11,7 +11,7 @@ enum HandStrengthTier: String, Codable {
     }
 }
 
-struct TrainingFeedback: Equatable {
+struct TrainingFeedback: Equatable, Codable {
     let potOdds: Double
     let handStrength: HandStrengthTier
     let recommendedAction: ActionType

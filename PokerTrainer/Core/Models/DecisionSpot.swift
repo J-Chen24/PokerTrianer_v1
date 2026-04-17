@@ -1,6 +1,6 @@
 import Foundation
 
-struct DecisionSpot: Identifiable, Codable {
+struct DecisionSpot: Identifiable, Codable, Equatable {
     let id: UUID
     let heroCards: [Card]
     let communityCards: [Card]

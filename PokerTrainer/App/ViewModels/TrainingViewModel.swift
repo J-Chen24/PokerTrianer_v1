@@ -10,13 +10,15 @@ final class TrainingViewModel: ObservableObject {
 
     private let validator = ActionValidator()
     private let adviceEngine = AdviceEngine()
+    private let historyStore: ReviewHistoryStoring
 
-    init() {
-        self.init(spot: SampleSpots.defaultSpot)
+    convenience init() {
+        self.init(spot: SampleSpots.defaultSpot, historyStore: ReviewHistoryStore())
     }
 
-    init(spot: DecisionSpot) {
+    init(spot: DecisionSpot, historyStore: ReviewHistoryStoring = ReviewHistoryStore()) {
         self.spot = spot
+        self.historyStore = historyStore
         self.legalActions = validator.legalActions(for: spot)
     }
 
@@ -25,11 +27,21 @@ final class TrainingViewModel: ObservableObject {
 
         do {
             try validator.validate(action, for: spot)
-            feedback = adviceEngine.feedback(for: spot, action: action)
+            let generatedFeedback = adviceEngine.feedback(for: spot, action: action)
+            feedback = generatedFeedback
+            try historyStore.save(
+                entry: ReviewEntry(
+                    spot: spot,
+                    selectedAction: action,
+                    feedback: generatedFeedback
+                )
+            )
             validationMessage = nil
-        } catch {
+        } catch let error as ActionValidationError {
             feedback = nil
             validationMessage = message(for: error)
+        } catch {
+            validationMessage = "Decision was analyzed, but review history could not be saved."
         }
     }
 
@@ -47,12 +59,8 @@ final class TrainingViewModel: ObservableObject {
         }
     }
 
-    private func message(for error: Error) -> String {
-        guard let validationError = error as? ActionValidationError else {
-            return "Action could not be validated."
-        }
-
-        switch validationError {
+    private func message(for error: ActionValidationError) -> String {
+        switch error {
         case .actionNotAllowed:
             return "That action is not legal in this spot."
         case .invalidRaiseAmount:

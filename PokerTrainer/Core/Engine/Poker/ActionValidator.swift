@@ -10,7 +10,7 @@ struct ActionValidator {
     func legalActions(for spot: DecisionSpot) -> LegalActions {
         let canCheck = spot.amountToCall == 0
         let canCall = spot.amountToCall > 0 && spot.amountToCall <= spot.effectiveStack
-        let canFold = true
+        let canFold = spot.amountToCall > 0
 
         let remainingAfterCall = max(spot.effectiveStack - spot.amountToCall, 0)
         let minimumRaiseTotal = spot.minimumRaiseTotal

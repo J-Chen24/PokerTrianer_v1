@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TrainingView: View {
-    @StateObject var viewModel: TrainingViewModel
+    @ObservedObject var viewModel: TrainingViewModel
 
     var body: some View {
         NavigationStack {
@@ -22,6 +22,9 @@ struct TrainingView: View {
                 .padding()
             }
             .navigationTitle("Training")
+            .onAppear {
+                viewModel.reloadSpots()
+            }
         }
     }
 
@@ -29,6 +32,13 @@ struct TrainingView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Filters")
                 .font(.headline)
+
+            Picker("Source", selection: $viewModel.selectedSourceFilter) {
+                ForEach(SpotSourceFilter.allCases, id: \.self) { filter in
+                    Text(filter.title).tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
 
             Picker("Street", selection: $viewModel.selectedStreetFilter) {
                 ForEach(StreetFilter.allCases, id: \.self) { filter in
@@ -67,6 +77,12 @@ struct TrainingView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+
+            if let loadErrorMessage = viewModel.loadErrorMessage {
+                Text(loadErrorMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -76,15 +92,21 @@ struct TrainingView: View {
             Text("Spot")
                 .font(.headline)
 
-            Text("Hero: \(cardList(viewModel.spot.heroCards))")
-            Text("Board: \(cardList(viewModel.spot.communityCards))")
-            Text("Street: \(viewModel.spot.street.title)")
-            Text("Scenario: \(viewModel.spot.scenarioType.title)")
-            Text("Difficulty: \(viewModel.spot.difficulty.title)")
-            Text("Position: \(viewModel.spot.heroPosition.title)")
-            Text("Pot: \(viewModel.spot.potSize)")
-            Text("Effective stack: \(viewModel.spot.effectiveStack)")
-            Text("To call: \(viewModel.spot.amountToCall)")
+            if let spot = viewModel.spot {
+                Text("Hero: \(cardList(spot.heroCards))")
+                Text("Board: \(cardList(spot.communityCards))")
+                Text("Street: \(spot.street.title)")
+                Text("Scenario: \(spot.scenarioType.title)")
+                Text("Difficulty: \(spot.difficulty.title)")
+                Text("Source: \(spot.source.title)")
+                Text("Position: \(spot.heroPosition.title)")
+                Text("Pot: \(spot.potSize)")
+                Text("Effective stack: \(spot.effectiveStack)")
+                Text("To call: \(spot.amountToCall)")
+            } else {
+                Text(viewModel.emptyStateMessage ?? "No spot selected.")
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -114,15 +136,57 @@ struct TrainingView: View {
             Text("Feedback")
                 .font(.headline)
 
-            if let feedback = viewModel.feedback {
+            if let spot = viewModel.spot, let feedback = viewModel.feedback {
                 detailRow(label: "Your action", value: viewModel.selectedAction.map(actionSummary(for:)) ?? "-")
                 detailRow(label: "Recommendation", value: feedback.recommendedAction.title)
+                detailRow(label: "Strength of suggestion (heuristic)", value: feedback.recommendationConfidence.displayLabel)
                 detailRow(label: "Pot odds", value: "\(Int((feedback.potOdds * 100).rounded()))%")
                 detailRow(label: "Strength proxy", value: feedback.handStrength.title)
+                detailRow(label: "Hand role (rough)", value: feedback.coachingConcept.handRole.title)
+                detailRow(label: "Decision theme (rough)", value: feedback.coachingConcept.decisionTheme.title)
+                if spot.communityCards.count >= 3 {
+                    detailRow(label: "Board texture (rough)", value: feedback.boardTexture.summaryLine)
+                }
+                detailRow(label: "Draw (rough)", value: feedback.drawPotential.title)
                 detailRow(
                     label: "Broadly reasonable",
                     value: feedback.isBroadlyReasonable ? "Yes" : "No"
                 )
+                if !feedback.coachingSummary.isEmpty {
+                    Text("Coaching summary")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                    Text(feedback.coachingSummary)
+                        .font(.body)
+                }
+                if !feedback.coachingConcept.planHint.isEmpty {
+                    Text("Plan hint")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                    Text(feedback.coachingConcept.planHint)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                if let caution = feedback.coachingConcept.caution {
+                    Text("Caution")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                    Text(caution)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                if !feedback.keyReasons.isEmpty {
+                    Text("Main reasons")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(Array(feedback.keyReasons.enumerated()), id: \.offset) { _, reason in
+                            Text("• \(reason)")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 Text("Educational note")
                     .font(.subheadline)
                     .fontWeight(.medium)
@@ -134,6 +198,9 @@ struct TrainingView: View {
                     .fontWeight(.medium)
                 Text(feedback.reasoning)
                     .font(.body)
+                    .foregroundStyle(.secondary)
+            } else if viewModel.spot == nil {
+                Text("Adjust the filters or add a custom spot to start a session.")
                     .foregroundStyle(.secondary)
             } else {
                 Text("Choose an action to see the heuristic analysis.")

@@ -6,7 +6,7 @@ enum Suit: String, CaseIterable, Codable {
     case hearts = "h"
     case spades = "s"
 
-    var symbol: String {
+    nonisolated var symbol: String {
         switch self {
         case .clubs:
             return "♣"
@@ -35,7 +35,7 @@ enum Rank: Int, CaseIterable, Codable, Comparable {
     case king = 13
     case ace = 14
 
-    var shortName: String {
+    nonisolated var shortName: String {
         switch self {
         case .ten:
             return "T"
@@ -61,11 +61,11 @@ struct Card: Identifiable, Hashable, Codable {
     let rank: Rank
     let suit: Suit
 
-    var id: String {
+    nonisolated var id: String {
         "\(rank.shortName)\(suit.rawValue)"
     }
 
-    var displayText: String {
+    nonisolated var displayText: String {
         "\(rank.shortName)\(suit.symbol)"
     }
 }

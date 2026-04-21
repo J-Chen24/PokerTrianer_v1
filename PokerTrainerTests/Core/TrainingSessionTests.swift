@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import PokerTrainer
 
@@ -69,7 +70,7 @@ struct TrainingSessionTests {
         viewModel.selectedStreetFilter = .river
         viewModel.applyFilters()
 
-        #expect(viewModel.spot.street == .river)
+        #expect(viewModel.spot?.street == .river)
         #expect(viewModel.sessionState.totalSpots == 2)
     }
 
@@ -85,5 +86,89 @@ struct TrainingSessionTests {
         viewModel.submit(actionType: .call)
 
         #expect(viewModel.sessionSummary?.completedSpotCount == 2)
+    }
+
+    @Test
+    @MainActor
+    func customSourceFilterUsesOnlySavedCustomSpots() throws {
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathComponent("custom-decision-spots.json")
+        let spotStore = DecisionSpotStore(fileURL: fileURL)
+        let customSpot = DecisionSpot(
+            heroCards: [
+                Card(rank: .ace, suit: .clubs),
+                Card(rank: .jack, suit: .clubs)
+            ],
+            communityCards: [
+                Card(rank: .queen, suit: .hearts),
+                Card(rank: .seven, suit: .spades),
+                Card(rank: .two, suit: .diamonds)
+            ],
+            potSize: 45,
+            effectiveStack: 120,
+            heroPosition: .cutoff,
+            street: .flop,
+            scenarioType: .cBetDecision,
+            difficulty: .medium,
+            source: .custom,
+            amountToCall: 12,
+            minimumRaiseTotal: 36
+        )
+
+        try spotStore.save(spot: customSpot)
+
+        let viewModel = TrainingViewModel(
+            historyStore: ReviewHistoryStore(),
+            decisionSpotStore: spotStore
+        )
+
+        viewModel.selectedSourceFilter = SpotSourceFilter.custom
+        viewModel.applyFilters()
+
+        #expect(viewModel.sessionState.totalSpots == 1)
+        #expect(viewModel.spot?.source == .custom)
+    }
+
+    @Test
+    @MainActor
+    func gameModeSourceFilterUsesOnlySavedGameplaySpots() throws {
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathComponent("gameplay-decision-spots.json")
+        let gameplayStore = GameplaySpotStore(fileURL: fileURL)
+        let spot = DecisionSpot(
+            heroCards: [
+                Card(rank: .queen, suit: .clubs),
+                Card(rank: .ten, suit: .clubs)
+            ],
+            communityCards: [
+                Card(rank: .queen, suit: .hearts),
+                Card(rank: .seven, suit: .spades),
+                Card(rank: .two, suit: .diamonds)
+            ],
+            potSize: 20,
+            effectiveStack: 90,
+            heroPosition: .button,
+            street: .flop,
+            scenarioType: .cBetDecision,
+            difficulty: .easy,
+            source: .gameMode,
+            amountToCall: 0,
+            minimumRaiseTotal: 12
+        )
+
+        try gameplayStore.save(spot: spot)
+
+        let viewModel = TrainingViewModel(
+            historyStore: ReviewHistoryStore(),
+            gameplaySpotStore: gameplayStore
+        )
+
+        viewModel.selectedSourceFilter = .gameMode
+        viewModel.applyFilters()
+
+        #expect(viewModel.sessionState.totalSpots == 1)
+        #expect(viewModel.spot?.source == .gameMode)
     }
 }

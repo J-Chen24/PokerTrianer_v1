@@ -11,7 +11,7 @@ struct StatAggregator {
         }
     }
 
-    func metrics(for profile: StrategyProfile) -> StrategySimulationMetrics {
+    func metrics(for profile: StrategyProfileReference) -> StrategySimulationMetrics {
         StrategySimulationMetrics(
             profile: profile,
             actionCounts: actionCounts,

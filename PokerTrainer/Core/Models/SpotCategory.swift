@@ -7,7 +7,7 @@ enum SpotScenarioType: String, CaseIterable, Codable {
     case bluffCatch
     case valueBet
 
-    var title: String {
+    nonisolated var title: String {
         switch self {
         case .preflopFacingRaise:
             return "Preflop Facing Raise"

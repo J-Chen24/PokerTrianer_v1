@@ -1,7 +1,7 @@
 import Foundation
 
 struct StrategySimulationMetrics: Equatable {
-    let profile: StrategyProfile
+    let profile: StrategyProfileReference
     let actionCounts: [ActionType: Int]
     let reasonableDecisionCount: Int
     let heuristicScoreProxy: Int
@@ -29,5 +29,7 @@ struct SimulationResult: Equatable {
     let strategyA: StrategySimulationMetrics
     let strategyB: StrategySimulationMetrics
     let comparison: SimulationComparisonSummary
+    let breakdowns: [BenchmarkBreakdown]
+    let interpretations: [BenchmarkInterpretation]
     let note: String?
 }

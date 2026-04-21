@@ -3,6 +3,7 @@ import Foundation
 enum SampleSpotLibrary {
     static let spots: [DecisionSpot] = [
         DecisionSpot(
+            id: stableID("00000001"),
             heroCards: [
                 Card(rank: .ace, suit: .spades),
                 Card(rank: .queen, suit: .hearts)
@@ -18,6 +19,7 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: 24
         ),
         DecisionSpot(
+            id: stableID("00000002"),
             heroCards: [
                 Card(rank: .king, suit: .spades),
                 Card(rank: .queen, suit: .spades)
@@ -37,6 +39,7 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: 54
         ),
         DecisionSpot(
+            id: stableID("00000003"),
             heroCards: [
                 Card(rank: .jack, suit: .hearts),
                 Card(rank: .ten, suit: .hearts)
@@ -57,6 +60,7 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: 110
         ),
         DecisionSpot(
+            id: stableID("00000004"),
             heroCards: [
                 Card(rank: .ace, suit: .clubs),
                 Card(rank: .nine, suit: .spades)
@@ -78,6 +82,7 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: nil
         ),
         DecisionSpot(
+            id: stableID("00000005"),
             heroCards: [
                 Card(rank: .ace, suit: .diamonds),
                 Card(rank: .jack, suit: .diamonds)
@@ -98,6 +103,7 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: 36
         ),
         DecisionSpot(
+            id: stableID("00000006"),
             heroCards: [
                 Card(rank: .queen, suit: .spades),
                 Card(rank: .ten, suit: .spades)
@@ -119,4 +125,10 @@ enum SampleSpotLibrary {
             minimumRaiseTotal: nil
         )
     ]
+
+    /// Returns a deterministic UUID for a built-in spot slot so spot packs
+    /// can reference these spots persistently across launches.
+    private static func stableID(_ suffix: String) -> UUID {
+        UUID(uuidString: "00000000-0000-0000-0000-0000\(suffix)") ?? UUID()
+    }
 }

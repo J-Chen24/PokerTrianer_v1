@@ -5,7 +5,7 @@ enum SpotDifficulty: String, CaseIterable, Codable {
     case medium
     case hard
 
-    var title: String {
+    nonisolated var title: String {
         rawValue.capitalized
     }
 }

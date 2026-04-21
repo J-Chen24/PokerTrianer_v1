@@ -2,6 +2,7 @@ import Foundation
 
 struct SimulationRunner {
     private let adviceEngine = AdviceEngine()
+    private let interpreter = BenchmarkInterpreter()
 
     func run(
         config: SimulationConfig,
@@ -16,10 +17,11 @@ struct SimulationRunner {
         }
 
         let filteredSpots = availableSpots.filter { spot in
+            let sourceMatches = config.sourceFilter.matches(spot.source)
             let streetMatches = config.streetFilter.street.map { spot.street == $0 } ?? true
             let difficultyMatches = config.difficultyFilter.difficulty.map { spot.difficulty == $0 } ?? true
             let scenarioMatches = config.scenarioFilter.scenarioType.map { spot.scenarioType == $0 } ?? true
-            return streetMatches && difficultyMatches && scenarioMatches
+            return sourceMatches && streetMatches && difficultyMatches && scenarioMatches
         }
 
         guard !filteredSpots.isEmpty else {
@@ -35,6 +37,7 @@ struct SimulationRunner {
 
         var statsA = StatAggregator()
         var statsB = StatAggregator()
+        var breakdownAggregator = BenchmarkBreakdownAggregator()
         var winsA = 0
         var winsB = 0
         var ties = 0
@@ -49,6 +52,13 @@ struct SimulationRunner {
 
             statsA.record(action: actionA, feedback: feedbackA)
             statsB.record(action: actionB, feedback: feedbackB)
+            breakdownAggregator.record(
+                spot: spot,
+                actionA: actionA,
+                feedbackA: feedbackA,
+                actionB: actionB,
+                feedbackB: feedbackB
+            )
 
             switch (feedbackA.isBroadlyReasonable, feedbackB.isBroadlyReasonable) {
             case (true, false):
@@ -59,6 +69,13 @@ struct SimulationRunner {
                 ties += 1
             }
         }
+
+        let breakdowns = breakdownAggregator.breakdowns()
+        let interpretations = interpreter.interpretations(
+            strategyAName: config.strategyA.title,
+            strategyBName: config.strategyB.title,
+            breakdowns: breakdowns
+        )
 
         return SimulationResult(
             config: config,
@@ -71,6 +88,8 @@ struct SimulationRunner {
                 strategyBProxyWins: winsB,
                 tieCount: ties
             ),
+            breakdowns: breakdowns,
+            interpretations: interpretations,
             note: "Proxy comparison is based on whether each strategy's action matched the app's current training heuristic."
         )
     }
@@ -103,6 +122,8 @@ struct SimulationRunner {
                 strategyBProxyWins: 0,
                 tieCount: 0
             ),
+            breakdowns: [],
+            interpretations: [],
             note: note
         )
     }

@@ -64,9 +64,10 @@ struct SimulationResultView: View {
     SimulationResultView(
         result: SimulationRunner().run(
             config: SimulationConfig(
-                strategyA: .baselineHeuristic,
-                strategyB: .tightAggressive,
+                strategyA: .builtIn(.baselineHeuristic),
+                strategyB: .builtIn(.tightAggressive),
                 sampleSize: 20,
+                sourceFilter: .all,
                 streetFilter: .all,
                 difficultyFilter: .all,
                 scenarioFilter: .all

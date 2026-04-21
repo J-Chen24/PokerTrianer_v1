@@ -1,7 +1,7 @@
 import Foundation
 
 struct LoosePassiveAgent: StrategyAgent {
-    let profile: StrategyProfile = .loosePassive
+    let profileReference: StrategyProfileReference = .builtIn(.loosePassive)
     private let support = StrategyDecisionSupport()
 
     func decide(for spot: DecisionSpot) -> PlayerAction {

@@ -6,12 +6,12 @@ enum Street: String, CaseIterable, Codable {
     case turn
     case river
 
-    var title: String {
+    nonisolated var title: String {
         rawValue.capitalized
     }
 }
 
-enum Position: String, Codable {
+enum Position: String, CaseIterable, Codable {
     case smallBlind = "SB"
     case bigBlind = "BB"
     case underTheGun = "UTG"
@@ -19,7 +19,17 @@ enum Position: String, Codable {
     case cutoff = "CO"
     case button = "BTN"
 
-    var title: String {
+    nonisolated var title: String {
         rawValue
+    }
+
+    /// Training heuristic: late positions get slightly wider continuing ranges in this app.
+    nonisolated var isLatePosition: Bool {
+        switch self {
+        case .button, .cutoff, .hijack:
+            return true
+        case .smallBlind, .bigBlind, .underTheGun:
+            return false
+        }
     }
 }

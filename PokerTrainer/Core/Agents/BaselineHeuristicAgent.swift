@@ -1,7 +1,7 @@
 import Foundation
 
 struct BaselineHeuristicAgent: StrategyAgent {
-    let profile: StrategyProfile = .baselineHeuristic
+    let profileReference: StrategyProfileReference = .builtIn(.baselineHeuristic)
     private let adviceEngine = AdviceEngine()
     private let support = StrategyDecisionSupport()
 

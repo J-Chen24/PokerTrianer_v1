@@ -9,6 +9,81 @@ struct HandStrengthEstimator {
         return estimatePostflopStrength(heroCards: spot.heroCards, board: spot.communityCards)
     }
 
+    /// Rough draw bucket from a few deterministic checks (not exact outs).
+    func drawPotential(for spot: DecisionSpot) -> DrawPotential {
+        if spot.street == .preflop || spot.communityCards.count < 3 {
+            return .none
+        }
+
+        let hero = spot.heroCards
+        let board = spot.communityCards
+        let fourToFlush = hasFourToFlushDraw(hero: hero, board: board)
+        let straightKind = straightDrawKind(hero: hero, board: board)
+
+        if fourToFlush || straightKind == .openEnded {
+            return .solid
+        }
+
+        if straightKind == .gutshot {
+            return .weak
+        }
+
+        return .none
+    }
+
+    private func hasFourToFlushDraw(hero: [Card], board: [Card]) -> Bool {
+        let all = hero + board
+        for suit in Suit.allCases {
+            let suited = all.filter { $0.suit == suit }
+            guard suited.count >= 4, hero.contains(where: { $0.suit == suit }) else {
+                continue
+            }
+            return true
+        }
+        return false
+    }
+
+    private enum StraightDrawKind {
+        case none
+        case gutshot
+        case openEnded
+    }
+
+    /// Very coarse straight-draw bucket (wheel/A-low simplified).
+    private func straightDrawKind(hero: [Card], board: [Card]) -> StraightDrawKind {
+        let all = hero + board
+        var values = Set(all.map(\.rank.rawValue))
+        if values.contains(Rank.ace.rawValue) {
+            values.insert(1)
+        }
+
+        let sorted = values.sorted()
+        guard sorted.count >= 4 else {
+            return .none
+        }
+
+        for index in 0..<(sorted.count - 3) {
+            let slice = Array(sorted[index..<(index + 4)])
+            if slice[3] - slice[0] == 3 {
+                return .openEnded
+            }
+        }
+
+        for low in 2...11 {
+            let window = (0..<5).map { low + $0 }
+            let present = window.filter { values.contains($0) }
+            guard present.count == 4 else {
+                continue
+            }
+            let missing = Set(window).subtracting(present)
+            if missing.count == 1 {
+                return .gutshot
+            }
+        }
+
+        return .none
+    }
+
     private func estimatePreflopStrength(for heroCards: [Card]) -> HandStrengthTier {
         guard heroCards.count == 2 else {
             return .weak

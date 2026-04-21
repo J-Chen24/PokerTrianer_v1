@@ -12,19 +12,62 @@ struct ReviewDetailView: View {
                     detailRow(label: "Street", value: entry.spot.street.title)
                     detailRow(label: "Scenario", value: entry.spot.scenarioType.title)
                     detailRow(label: "Difficulty", value: entry.spot.difficulty.title)
+                    detailRow(label: "Source", value: entry.spot.source.title)
                     detailRow(label: "Position", value: entry.spot.heroPosition.title)
                     detailRow(label: "Pot", value: "\(entry.spot.potSize)")
                     detailRow(label: "Effective stack", value: "\(entry.spot.effectiveStack)")
                     detailRow(label: "To call", value: "\(entry.spot.amountToCall)")
+                    if entry.recordedHandID != nil, let decisionIndex = entry.decisionIndex {
+                        detailRow(label: "Game Mode link", value: "Hand-linked decision #\(decisionIndex + 1)")
+                    }
                 }
 
                 section("Decision") {
                     detailRow(label: "Selected action", value: entry.actionSummary)
                     detailRow(label: "Recommendation", value: entry.feedback.recommendedAction.title)
+                    detailRow(label: "Strength of suggestion (heuristic)", value: entry.feedback.recommendationConfidence.displayLabel)
                     detailRow(label: "Pot odds", value: "\(Int((entry.feedback.potOdds * 100).rounded()))%")
-                    detailRow(label: "Strength", value: entry.feedback.handStrength.title)
+                    detailRow(label: "Strength proxy", value: entry.feedback.handStrength.title)
+                    detailRow(label: "Hand role (rough)", value: entry.feedback.coachingConcept.handRole.title)
+                    detailRow(label: "Decision theme (rough)", value: entry.feedback.coachingConcept.decisionTheme.title)
+                    if entry.spot.communityCards.count >= 3 {
+                        detailRow(label: "Board texture (rough)", value: entry.feedback.boardTexture.summaryLine)
+                    }
+                    detailRow(label: "Draw (rough)", value: entry.feedback.drawPotential.title)
                     detailRow(label: "Broadly reasonable", value: entry.feedback.isBroadlyReasonable ? "Yes" : "No")
                     detailRow(label: "Saved", value: entry.timestamp.formatted(date: .abbreviated, time: .shortened))
+                }
+
+                if !entry.feedback.coachingSummary.isEmpty {
+                    section("Coaching summary") {
+                        Text(entry.feedback.coachingSummary)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if !entry.feedback.coachingConcept.planHint.isEmpty {
+                    section("Plan hint") {
+                        Text(entry.feedback.coachingConcept.planHint)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let caution = entry.feedback.coachingConcept.caution {
+                    section("Caution") {
+                        Text(caution)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if !entry.feedback.keyReasons.isEmpty {
+                    section("Main reasons") {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(Array(entry.feedback.keyReasons.enumerated()), id: \.offset) { _, reason in
+                                Text("• \(reason)")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                 }
 
                 section("Educational Note") {
@@ -32,7 +75,7 @@ struct ReviewDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                section("Reasoning") {
+                section("Explanation") {
                     Text(entry.feedback.reasoning)
                         .foregroundStyle(.secondary)
                 }

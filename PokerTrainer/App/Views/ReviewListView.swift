@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ReviewListView: View {
-    @StateObject var viewModel: ReviewListViewModel
+    @ObservedObject var viewModel: ReviewListViewModel
 
     var body: some View {
         NavigationStack {
@@ -56,12 +56,20 @@ private struct ReviewEntryRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
+            Text("Source: \(entry.sourceSummary)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
             Text(entry.boardSummary)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
             Text("Action: \(entry.actionSummary)  Recommendation: \(entry.feedback.recommendedAction.title)")
                 .font(.footnote)
+
+            Text("Theme: \(entry.feedback.coachingConcept.decisionTheme.title)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
             Text(entry.feedback.isBroadlyReasonable ? "Broadly reasonable" : "Not broadly reasonable")
                 .font(.footnote)
